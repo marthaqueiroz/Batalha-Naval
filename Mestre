@@ -1,0 +1,185 @@
+#include <stdio.h>
+
+#define TAM_TAB 10
+#define TAM_NAVIO 3
+
+#define TAM_HAB 5  // tamanho padrão das matrizes de habilidade
+
+// Representações:
+// 0 = água
+// 3 = navio
+// 5 = área afetada por habilidade
+
+int main() {
+
+    // --------------------------------------------------------------
+    // 1. Tabuleiro 10x10 inicializado
+    // --------------------------------------------------------------
+    int tabuleiro[TAM_TAB][TAM_TAB];
+
+    for (int i = 0; i < TAM_TAB; i++) {
+        for (int j = 0; j < TAM_TAB; j++) {
+            tabuleiro[i][j] = 0;
+        }
+    }
+
+    // --------------------------------------------------------------
+    // 2. Inserindo navios (apenas para visualização)
+    // --------------------------------------------------------------
+    // Navio horizontal
+    for (int i = 0; i < TAM_NAVIO; i++) {
+        tabuleiro[2][3 + i] = 3;
+    }
+
+    // Navio vertical
+    for (int i = 0; i < TAM_NAVIO; i++) {
+        tabuleiro[5 + i][6] = 3;
+    }
+
+    // --------------------------------------------------------------
+    // 3. Matrizes de habilidades (cone, cruz, octaedro)
+    // --------------------------------------------------------------
+
+    int cone[TAM_HAB][TAM_HAB];
+    int cruz[TAM_HAB][TAM_HAB];
+    int octaedro[TAM_HAB][TAM_HAB];
+
+    int centro = TAM_HAB / 2; // centro das matrizes (índice 2 em 5x5)
+
+    // --------------------------
+    // 3.1 Construção da MATRIZ CONE (topo fino → base larga)
+    // --------------------------
+    for (int i = 0; i < TAM_HAB; i++) {
+        for (int j = 0; j < TAM_HAB; j++) {
+
+            // A largura aumenta conforme a linha cresce
+            int raio = i; // quanto maior a linha, maior a expansão
+
+            if (j >= centro - raio && j <= centro + raio)
+                cone[i][j] = 1;
+            else
+                cone[i][j] = 0;
+        }
+    }
+
+    // --------------------------
+    // 3.2 Construção da MATRIZ CRUZ
+    // --------------------------
+    for (int i = 0; i < TAM_HAB; i++) {
+        for (int j = 0; j < TAM_HAB; j++) {
+
+            if (i == centro || j == centro)
+                cruz[i][j] = 1;
+            else
+                cruz[i][j] = 0;
+        }
+    }
+
+    // --------------------------
+    // 3.3 Construção da MATRIZ OCTAEDRO (losango)
+    // --------------------------
+    for (int i = 0; i < TAM_HAB; i++) {
+        for (int j = 0; j < TAM_HAB; j++) {
+
+            // distância de Manhattan até o centro
+            int dist = abs(i - centro) + abs(j - centro);
+
+            if (dist <= centro)
+                octaedro[i][j] = 1;
+            else
+                octaedro[i][j] = 0;
+        }
+    }
+
+    // --------------------------------------------------------------
+    // 4. Posicionamento das habilidades no tabuleiro
+    // --------------------------------------------------------------
+
+    // Coordenadas de origem de cada habilidade
+    int origemConeL = 1, origemConeC = 1;
+    int origemCruzL = 7, origemCruzC = 2;
+    int origemOctL  = 4, origemOctC  = 8;
+
+    // Função genérica de sobreposição (manual aqui)
+    // Cada habilidade será sobreposta ao tabuleiro com 5
+
+    // --------------------------
+    // 4.1 Sobreposição do CONE
+    // --------------------------
+    for (int i = 0; i < TAM_HAB; i++) {
+        for (int j = 0; j < TAM_HAB; j++) {
+
+            if (cone[i][j] == 1) {
+
+                int linha = origemConeL + (i - centro);
+                int coluna = origemConeC + (j - centro);
+
+                // valida limites simples
+                if (linha >= 0 && linha < TAM_TAB &&
+                    coluna >= 0 && coluna < TAM_TAB) {
+
+                    if (tabuleiro[linha][coluna] == 0)
+                        tabuleiro[linha][coluna] = 5;
+                }
+            }
+        }
+    }
+
+    // --------------------------
+    // 4.2 Sobreposição da CRUZ
+    // --------------------------
+    for (int i = 0; i < TAM_HAB; i++) {
+        for (int j = 0; j < TAM_HAB; j++) {
+
+            if (cruz[i][j] == 1) {
+
+                int linha = origemCruzL + (i - centro);
+                int coluna = origemCruzC + (j - centro);
+
+                if (linha >= 0 && linha < TAM_TAB &&
+                    coluna >= 0 && coluna < TAM_TAB) {
+
+                    if (tabuleiro[linha][coluna] == 0)
+                        tabuleiro[linha][coluna] = 5;
+                }
+            }
+        }
+    }
+
+    // --------------------------
+    // 4.3 Sobreposição do OCTAEDRO
+    // --------------------------
+    for (int i = 0; i < TAM_HAB; i++) {
+        for (int j = 0; j < TAM_HAB; j++) {
+
+            if (octaedro[i][j] == 1) {
+
+                int linha = origemOctL + (i - centro);
+                int coluna = origemOctC + (j - centro);
+
+                if (linha >= 0 && linha < TAM_TAB &&
+                    coluna >= 0 && coluna < TAM_TAB) {
+
+                    if (tabuleiro[linha][coluna] == 0)
+                        tabuleiro[linha][coluna] = 5;
+                }
+            }
+        }
+    }
+
+    // --------------------------------------------------------------
+    // 5. Exibindo TABULEIRO FINAL com navios e habilidades
+    // --------------------------------------------------------------
+
+    printf("\n        --- TABULEIRO FINAL ---\n");
+    printf("0 = água   3 = navio   5 = habilidade\n\n");
+
+    for (int i = 0; i < TAM_TAB; i++) {
+        for (int j = 0; j < TAM_TAB; j++) {
+            printf("%d ", tabuleiro[i][j]);
+        }
+        printf("\n");
+    }
+
+    return 0;
+}
